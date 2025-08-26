@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Ranking Analysis App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 20px 0;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            border-bottom-color: #667eea;
+            color: #667eea;
+        }
+
+        .tab:hover {
+            background: #f8f9fa;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .student-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .student-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .student-email {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .top-choices {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .top-choices h4 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .choice-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .choice-item:last-child {
+            border-bottom: none;
+        }
+
+        .rank-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .all-rankings {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .all-rankings h4 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+        }
+
+        .download-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        .client-popularity {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .client-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .client-item:last-child {
+            border-bottom: none;
+        }
+
+        .client-stats {
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Client Ranking Analysis App</h1>
+            <p>Analyze student responses to determine their top client choices for pairing</p>
+        </div>
+
+        <div class="upload-section">
+            <h3>📁 Upload Client Ranking Responses</h3>
+            <p>Select the CSV file containing student rankings</p>
+            <input type="file" id="fileInput" class="file-input" accept=".csv">
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                Choose CSV File
+            </button>
+            <div id="fileName"></div>
+        </div>
+
+        <div id="resultsSection" class="results-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalStudents">0</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="studentsWithEmail">0</div>
+                    <div class="stat-label">With Email</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgRankings">0</div>
+                    <div class="stat-label">Avg Rankings</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('individual')">Individual Rankings</div>
+                <div class="tab" onclick="showTab('summary')">Top Choices Summary</div>
+                <div class="tab" onclick="showTab('popularity')">Client Popularity</div>
+                <div class="tab" onclick="showTab('pairings')">Optimal Pairings</div>
+            </div>
+
+            <div id="individualTab" class="tab-content active">
+                <h3>📚 Individual Student Rankings</h3>
+                <div id="individualContent"></div>
+            </div>
+
+            <div id="summaryTab" class="tab-content">
+                <h3>📋 Top Choices Summary</h3>
+                <div id="summaryContent"></div>
+            </div>
+
+            <div id="popularityTab" class="tab-content">
+                <h3>📊 Client Popularity Analysis</h3>
+                <div id="popularityContent"></div>
+            </div>
+
+            <div id="pairingsTab" class="tab-content">
+                <h3>🎯 Optimal Student-Client Pairings</h3>
+                <p>Below are the optimal pairings based on student preferences, maximizing satisfaction:</p>
+                <div id="pairingsContent"></div>
+            </div>
+
+            <div class="download-section">
+                <button class="download-btn" onclick="downloadReport()">📥 Download Summary Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+        let currentTab = 'individual';
+
+        document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = `Selected: ${file.name}`;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    processCSV(e.target.result);
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function processCSV(csvText) {
+            try {
+                const lines = csvText.split('\n');
+                const headers = parseCSVLine(lines[0]);
+                
+                // Find relevant columns
+                const nameColIndex = headers.findIndex(h => h.includes('What is your name'));
+                const emailColIndex = headers.findIndex(h => h.includes('Email Address'));
+                const rankingCols = headers.map((header, index) => {
+                    if (header.includes('Please rank') && header.includes('client')) {
+                        const match = header.match(/\[(.*?)\]/);
+                        return {
+                            index: index,
+                            client: match ? match[1] : header,
+                            header: header
+                        };
+                    }
+                    return null;
+                }).filter(col => col !== null);
+
+                students = [];
+                
+                for (let i = 1; i < lines.length; i++) {
+                    if (lines[i].trim() === '') continue;
+                    
+                    const values = parseCSVLine(lines[i]);
+                    const studentName = values[nameColIndex];
+                    
+                    if (!studentName || studentName.trim() === '' || 
+                        studentName.includes('Graduates') || 
+                        studentName.includes('Priority') || 
+                        studentName.includes('TRANSCRIBED')) {
+                        continue;
+                    }
+
+                    const email = emailColIndex >= 0 ? values[emailColIndex] : '';
+                    const rankings = {};
+
+                    rankingCols.forEach(col => {
+                        const value = values[col.index];
+                        if (value && value.trim() !== '') {
+                            const cleanRanking = value.replace(/th|st|nd|rd/g, '');
+                            const rankNum = parseInt(cleanRanking);
+                            if (!isNaN(rankNum)) {
+                                rankings[col.client] = rankNum;
+                            }
+                        }
+                    });
+
+                    if (Object.keys(rankings).length > 0) {
+                        const sortedRankings = Object.entries(rankings).sort((a, b) => a[1] - b[1]);
+                        students.push({
+                            name: studentName.trim(),
+                            email: email.trim(),
+                            rankings: sortedRankings,
+                            topChoices: sortedRankings.slice(0, 3)
+                        });
+                    }
+                }
+
+                updateDisplay();
+                document.getElementById('resultsSection').style.display = 'block';
+                
+            } catch (error) {
+                showError('Error processing CSV file: ' + error.message);
+            }
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function updateDisplay() {
+            updateStats();
+            updateIndividualTab();
+            updateSummaryTab();
+            updatePopularityTab();
+            updatePairingsTab();
+        }
+
+        function createOptimalPairings() {
+            if (students.length === 0) return [];
+            
+            // Get all unique clients from student rankings
+            const allClients = new Set();
+            students.forEach(student => {
+                student.rankings.forEach(([client, _]) => {
+                    allClients.add(client);
+                });
+            });
+            
+            // Create a matrix of student preferences for each client
+            const clientPreferences = {};
+            allClients.forEach(client => {
+                const preferences = [];
+                students.forEach(student => {
+                    // Find student's ranking for this client
+                    const ranking = student.rankings.find(([c, _]) => c === client);
+                    if (ranking) {
+                        preferences.push([student.name, ranking[1]]);
+                    }
+                });
+                
+                // Sort by ranking (lower is better)
+                preferences.sort((a, b) => a[1] - b[1]);
+                clientPreferences[client] = preferences;
+            });
+            
+            // Create pairings using a greedy algorithm
+            const pairings = [];
+            const usedStudents = new Set();
+            
+            allClients.forEach(client => {
+                if (!clientPreferences[client]) return;
+                
+                const preferences = clientPreferences[client];
+                
+                // Find the best available lead designer
+                let leadDesigner = null;
+                for (const [studentName, ranking] of preferences) {
+                    if (!usedStudents.has(studentName)) {
+                        leadDesigner = studentName;
+                        usedStudents.add(studentName);
+                        break;
+                    }
+                }
+                
+                // Find the best available support designer
+                let supportDesigner = null;
+                for (const [studentName, ranking] of preferences) {
+                    if (!usedStudents.has(studentName)) {
+                        supportDesigner = studentName;
+                        usedStudents.add(studentName);
+                        break;
+                    }
+                }
+                
+                if (leadDesigner) {
+                    const leadRanking = preferences.find(([name, _]) => name === leadDesigner)[1];
+                    const supportRanking = supportDesigner ? 
+                        preferences.find(([name, _]) => name === supportDesigner)[1] : null;
+                    
+                    pairings.push({
+                        client: client,
+                        leadDesigner: leadDesigner,
+                        supportDesigner: supportDesigner,
+                        leadRanking: leadRanking,
+                        supportRanking: supportRanking
+                    });
+                }
+            });
+            
+            return pairings;
+        }
+
+        function updatePairingsTab() {
+            const content = document.getElementById('pairingsContent');
+            content.innerHTML = '';
+            
+            const pairings = createOptimalPairings();
+            
+            if (pairings.length === 0) {
+                content.innerHTML = '<div class="error">No pairings could be created. Please check that students have provided rankings.</div>';
+                return;
+            }
+            
+            // Create pairings table
+            let tableHTML = `
+                <div style="overflow-x: auto; margin-bottom: 20px;">
+                    <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <thead>
+                            <tr style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                                <th style="padding: 15px; text-align: left; border-bottom: 2px solid #eee;">Client</th>
+                                <th style="padding: 15px; text-align: left; border-bottom: 2px solid #eee;">Lead Designer</th>
+                                <th style="padding: 15px; text-align: left; border-bottom: 2px solid #eee;">Support Designer</th>
+                                <th style="padding: 15px; text-align: center; border-bottom: 2px solid #eee;">Lead Ranking</th>
+                                <th style="padding: 15px; text-align: center; border-bottom: 2px solid #eee;">Support Ranking</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            pairings.forEach(pairing => {
+                const leadRankSuffix = getRankSuffix(pairing.leadRanking);
+                const supportRankSuffix = pairing.supportRanking ? getRankSuffix(pairing.supportRanking) : '';
+                
+                tableHTML += `
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 15px; font-weight: bold;">${pairing.client}</td>
+                        <td style="padding: 15px;">${pairing.leadDesigner}</td>
+                        <td style="padding: 15px;">${pairing.supportDesigner || 'None'}</td>
+                        <td style="padding: 15px; text-align: center;">
+                            <span class="rank-badge">${pairing.leadRanking}${leadRankSuffix}</span>
+                        </td>
+                        <td style="padding: 15px; text-align: center;">
+                            ${pairing.supportRanking ? `<span class="rank-badge">${pairing.supportRanking}${supportRankSuffix}</span>` : 'N/A'}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            content.innerHTML = tableHTML;
+            
+            // Add pairing statistics
+            const statsHTML = `
+                <div style="margin-bottom: 20px;">
+                    <h4>📊 Pairing Statistics</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 15px;">
+                        <div class="stat-card">
+                            <div class="stat-number">${pairings.length}</div>
+                            <div class="stat-label">Total Pairings</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${(pairings.reduce((sum, p) => sum + p.leadRanking, 0) / pairings.length).toFixed(1)}</div>
+                            <div class="stat-label">Avg Lead Ranking</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${pairings.filter(p => p.supportDesigner).length}/${pairings.length}</div>
+                            <div class="stat-label">With Support</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            content.innerHTML += statsHTML;
+            
+            // Show unassigned students
+            const usedStudents = new Set();
+            pairings.forEach(pairing => {
+                usedStudents.add(pairing.leadDesigner);
+                if (pairing.supportDesigner) {
+                    usedStudents.add(pairing.supportDesigner);
+                }
+            });
+            
+            const unassigned = students.filter(s => !usedStudents.has(s.name)).map(s => s.name);
+            
+            if (unassigned.length > 0) {
+                const unassignedHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <h4>⚠️ Unassigned Students</h4>
+                        <p>The following students were not assigned to any client:</p>
+                        <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin-top: 10px;">
+                            ${unassigned.map(student => `<div style="margin: 5px 0;">• ${student}</div>`).join('')}
+                        </div>
+                    </div>
+                `;
+                content.innerHTML += unassignedHTML;
+            }
+            
+            // Add download button
+            const downloadHTML = `
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="download-btn" onclick="downloadPairingsReport()">📥 Download Pairings Report</button>
+                </div>
+            `;
+            content.innerHTML += downloadHTML;
+        }
+
+        function updateStats() {
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('studentsWithEmail').textContent = 
+                students.filter(s => s.email).length;
+            document.getElementById('avgRankings').textContent = 
+                students.length > 0 ? 
+                Math.round(students.reduce((sum, s) => sum + s.rankings.length, 0) / students.length * 10) / 10 : 0;
+        }
+
+        function updateIndividualTab() {
+            const content = document.getElementById('individualContent');
+            content.innerHTML = '';
+
+            students.forEach(student => {
+                const studentCard = document.createElement('div');
+                studentCard.className = 'student-card';
+                
+                let html = `<div class="student-name">${student.name}</div>`;
+                if (student.email) {
+                    html += `<div class="student-email">${student.email}</div>`;
+                }
+
+                html += '<div class="top-choices">';
+                html += '<h4>Top 3 Choices:</h4>';
+                student.topChoices.forEach((choice, index) => {
+                    const [client, rank] = choice;
+                    html += `<div class="choice-item">
+                        <span>${index + 1}. ${client}</span>
+                        <span class="rank-badge">${rank}${getRankSuffix(rank)}</span>
+                    </div>`;
+                });
+                html += '</div>';
+
+                html += '<div class="all-rankings">';
+                html += '<h4>All Rankings:</h4>';
+                student.rankings.forEach(([client, rank]) => {
+                    html += `<div class="ranking-item">
+                        <span>• ${client}</span>
+                        <span class="rank-badge">${rank}${getRankSuffix(rank)}</span>
+                    </div>`;
+                });
+                html += '</div>';
+
+                studentCard.innerHTML = html;
+                content.appendChild(studentCard);
+            });
+        }
+
+        function updateSummaryTab() {
+            const content = document.getElementById('summaryContent');
+            content.innerHTML = '';
+
+            students.forEach(student => {
+                const summaryDiv = document.createElement('div');
+                summaryDiv.style.marginBottom = '20px';
+                summaryDiv.style.padding = '15px';
+                summaryDiv.style.border = '1px solid #eee';
+                summaryDiv.style.borderRadius = '8px';
+                
+                let html = `<strong>${student.name}</strong><br>`;
+                const top3 = student.topChoices.map((choice, index) => {
+                    const [client, rank] = choice;
+                    return `${client} (${rank}${getRankSuffix(rank)})`;
+                });
+                html += `Top choices: ${top3.join(', ')}`;
+                
+                summaryDiv.innerHTML = html;
+                content.appendChild(summaryDiv);
+            });
+        }
+
+        function updatePopularityTab() {
+            const content = document.getElementById('popularityContent');
+            content.innerHTML = '';
+
+            const clientPopularity = {};
+            
+            students.forEach(student => {
+                student.rankings.forEach(([client, rank]) => {
+                    if (!clientPopularity[client]) {
+                        clientPopularity[client] = { totalScore: 0, count: 0, top3Count: 0 };
+                    }
+                    clientPopularity[client].totalScore += rank;
+                    clientPopularity[client].count += 1;
+                    if (rank <= 3) {
+                        clientPopularity[client].top3Count += 1;
+                    }
+                });
+            });
+
+            const sortedClients = Object.entries(clientPopularity)
+                .map(([client, stats]) => ({
+                    client,
+                    avgRanking: stats.totalScore / stats.count,
+                    top3Count: stats.top3Count,
+                    totalCount: stats.count
+                }))
+                .sort((a, b) => a.avgRanking - b.avgRanking);
+
+            sortedClients.forEach(({ client, avgRanking, top3Count, totalCount }) => {
+                const clientDiv = document.createElement('div');
+                clientDiv.className = 'client-popularity';
+                
+                clientDiv.innerHTML = `
+                    <div class="client-item">
+                        <strong>${client}</strong>
+                        <div class="client-stats">
+                            Avg rank: ${avgRanking.toFixed(1)}<br>
+                            Top 3 choices: ${top3Count}/${totalCount}
+                        </div>
+                    </div>
+                `;
+                
+                content.appendChild(clientDiv);
+            });
+        }
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+            currentTab = tabName;
+        }
+
+        function getRankSuffix(rank) {
+            if (rank >= 10 && rank <= 20) return 'th';
+            const lastDigit = rank % 10;
+            if (lastDigit === 1) return 'st';
+            if (lastDigit === 2) return 'nd';
+            if (lastDigit === 3) return 'rd';
+            return 'th';
+        }
+
+        function downloadReport() {
+            let report = 'Student Client Rankings Summary\n';
+            report += '='.repeat(50) + '\n\n';
+            
+            students.forEach(student => {
+                report += `Student: ${student.name}\n`;
+                if (student.email) {
+                    report += `Email: ${student.email}\n`;
+                }
+                report += 'Top 3 Choices:\n';
+                student.topChoices.forEach((choice, index) => {
+                    const [client, rank] = choice;
+                    report += `  ${index + 1}. ${client} (${rank}${getRankSuffix(rank)})\n`;
+                });
+                report += '\n';
+            });
+            
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'client_rankings_summary.txt';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function downloadPairingsReport() {
+            const pairings = createOptimalPairings();
+            const usedStudents = new Set();
+            pairings.forEach(pairing => {
+                usedStudents.add(pairing.leadDesigner);
+                if (pairing.supportDesigner) {
+                    usedStudents.add(pairing.supportDesigner);
+                }
+            });
+            
+            const unassigned = students.filter(s => !usedStudents.has(s.name)).map(s => s.name);
+            
+            let report = 'Optimal Student-Client Pairings Report\n';
+            report += '='.repeat(50) + '\n\n';
+            
+            pairings.forEach(pairing => {
+                report += `Client: ${pairing.client}\n`;
+                report += `  Lead Designer: ${pairing.leadDesigner} (Ranked ${pairing.leadRanking}${getRankSuffix(pairing.leadRanking)})\n`;
+                if (pairing.supportDesigner) {
+                    report += `  Support Designer: ${pairing.supportDesigner} (Ranked ${pairing.supportRanking}${getRankSuffix(pairing.supportRanking)})\n`;
+                } else {
+                    report += `  Support Designer: None\n`;
+                }
+                report += '\n';
+            });
+            
+            if (unassigned.length > 0) {
+                report += 'Unassigned Students:\n';
+                unassigned.forEach(student => {
+                    report += `• ${student}\n`;
+                });
+            }
+            
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'optimal_pairings_report.txt';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            document.querySelector('.upload-section').appendChild(errorDiv);
+        }
+    </script>
+</body>
+</html>
